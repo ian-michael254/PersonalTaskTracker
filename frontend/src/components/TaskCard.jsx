@@ -1,50 +1,23 @@
-import { CalendarDays, Check, Circle, Pencil, Tag, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { RiCalendarEventLine, RiCheckLine, RiDeleteBinLine, RiEditLine, RiMore2Fill, RiTimeLine } from '@remixicon/react'
+import { getCategoryColor, getCategoryLabel, formatDate, cn } from '../lib/utils'
+import { PriorityPill, StatusBadge } from './StatusBadge'
+import { useState } from 'react'
 
-const priorityStyles = {
-  High: 'bg-rose/10 text-rose',
-  Medium: 'bg-plum/10 text-plum',
-  Low: 'bg-navy/8 text-navy'
-}
-
-function formatDueDate(date) {
-  if (!date) return 'No due date'
-  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(new Date(`${date}T12:00:00`))
-}
-
-function TaskCard({ task, onToggle, onEdit, onDelete }) {
-  const isOverdue = !task.completed && task.dueDate && new Date(`${task.dueDate}T23:59:59`) < new Date()
-
-  return (
-    <article className={`group rounded-2xl border bg-white/90 p-4 transition hover:-translate-y-0.5 hover:shadow-soft ${task.completed ? 'border-slate-200/70 opacity-75' : 'border-white shadow-sm'}`}>
-      <div className="flex items-start gap-3">
-        <button
-          type="button"
-          onClick={() => onToggle(task.id)}
-          className={`focus-ring mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${task.completed ? 'border-plum bg-plum text-white' : 'border-slate-300 text-transparent hover:border-rose hover:text-rose/30'}`}
-          aria-label={task.completed ? `Mark ${task.title} as active` : `Mark ${task.title} as complete`}
-        >
-          {task.completed ? <Check size={14} strokeWidth={3} /> : <Circle size={10} fill="currentColor" strokeWidth={0} />}
-        </button>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <h3 className={`truncate pr-2 text-sm font-extrabold tracking-[-0.01em] ${task.completed ? 'text-slate-400 line-through' : 'text-navy'}`}>{task.title}</h3>
-              <p className={`mt-1 line-clamp-2 text-xs leading-5 ${task.completed ? 'text-slate-400' : 'text-slate-500'}`}>{task.details || 'No additional details.'}</p>
-            </div>
-            <div className="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
-              <button type="button" onClick={() => onEdit(task)} className="focus-ring rounded-lg p-1.5 text-slate-400 hover:bg-plum/10 hover:text-plum" aria-label={`Edit ${task.title}`}><Pencil size={15} /></button>
-              <button type="button" onClick={() => onDelete(task.id)} className="focus-ring rounded-lg p-1.5 text-slate-400 hover:bg-rose/10 hover:text-rose" aria-label={`Delete ${task.title}`}><Trash2 size={15} /></button>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-semibold text-slate-400">
-            <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 ${priorityStyles[task.priority] || priorityStyles.Medium}`}><span className="h-1.5 w-1.5 rounded-full bg-current" />{task.priority || 'Medium'} priority</span>
-            <span className="inline-flex items-center gap-1.5"><CalendarDays size={13} className={isOverdue ? 'text-rose' : ''} /><span className={isOverdue ? 'text-rose' : ''}>{isOverdue ? 'Overdue' : formatDueDate(task.dueDate)}</span></span>
-            {task.category && <span className="inline-flex items-center gap-1.5"><Tag size={13} />{task.category}</span>}
-          </div>
+export default function TaskCard({ task, onToggle, onEdit, onDelete, compact = false }) {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const categoryColor = getCategoryColor(task.category)
+  return <article className={cn('group relative rounded-2xl border border-black/[0.06] bg-white p-4 shadow-card transition-all hover:-translate-y-0.5 hover:shadow-soft', compact ? 'p-3' : '')}>
+    <div className="flex items-start gap-3">
+      <button aria-label={task.status === 'done' ? 'Mark task as to do' : 'Mark task as complete'} onClick={() => onToggle(task.id)} className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 transition-all', task.status === 'done' ? 'border-plum-600 bg-plum-600 text-white' : 'border-ink/15 text-transparent hover:border-plum-500 hover:text-plum-400')}><RiCheckLine size={12} strokeWidth={3} /></button>
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3"><Link to={`/tasks/${task.id}`} className={cn('block text-sm font-bold leading-snug tracking-[-0.02em] text-ink transition-colors hover:text-plum-600', task.status === 'done' && 'text-ink/35 line-through')}>{task.title}</Link>
+          <div className="relative shrink-0"><button onClick={() => setMenuOpen((open) => !open)} aria-label="Task options" className="rounded-lg p-1 text-ink/25 opacity-0 transition-opacity hover:bg-cloud hover:text-ink group-hover:opacity-100"><RiMore2Fill size={18} /></button>{menuOpen && <><button aria-label="Close task options" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenuOpen(false)} /><div className="absolute right-0 top-8 z-20 w-32 rounded-xl border border-black/[0.07] bg-white p-1.5 shadow-soft"><button onClick={() => { onEdit(task); setMenuOpen(false) }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-ink/65 hover:bg-plum-50 hover:text-plum-700"><RiEditLine size={14} /> Edit</button><button onClick={() => { onDelete(task.id); setMenuOpen(false) }} className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-coral hover:bg-coral/10"><RiDeleteBinLine size={14} /> Delete</button></div></>}</div>
         </div>
+        {!compact && <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-ink/45">{task.description}</p>}
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2"><span className="inline-flex items-center gap-1.5 text-[10px] font-bold text-ink/45"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor }} />{getCategoryLabel(task.category)}</span><span className="text-ink/15">•</span><span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/40"><RiCalendarEventLine size={12} />{formatDate(task.dueDate)}</span><span className="text-ink/15">•</span><PriorityPill priority={task.priority} /></div>
       </div>
-    </article>
-  )
+    </div>
+    {!compact && <div className="mt-4 flex items-center justify-between border-t border-black/[0.05] pt-3"><StatusBadge status={task.status} /><span className="inline-flex items-center gap-1 text-[10px] font-semibold text-ink/35"><RiTimeLine size={12} />{task.estimate}</span></div>}
+  </article>
 }
-
-export default TaskCard

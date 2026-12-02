@@ -1,86 +1,27 @@
-import { useMemo, useState } from 'react'
-import { ArrowUpRight, CheckCircle2, CircleDashed, Filter, ListTodo, Search, Sparkles } from 'lucide-react'
-import { useOutletContext } from 'react-router-dom'
-import StatCard from '../components/StatCard'
-import TaskList from '../components/TaskList'
+import { useMemo } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
+import { RiArrowRightUpLine, RiCalendarScheduleLine, RiCheckboxMultipleLine, RiSparklingLine } from '@remixicon/react'
+import { currentUser, statCopy } from '../data/appData'
+import { useTasks } from '../context/TaskContext'
+import MetricCard from '../components/MetricCard'
+import TaskCard from '../components/TaskCard'
 
-const viewCopy = {
-  all: { eyebrow: 'Your command center', title: 'Make space for what matters.', subtitle: 'A calm place to collect the details, then keep moving.' },
-  active: { eyebrow: 'In motion', title: 'Keep the momentum.', subtitle: 'A short list of the things that still need your attention.' },
-  completed: { eyebrow: 'A little archive of wins', title: 'Look how far you have come.', subtitle: 'Finished tasks are proof that your plans are becoming real.' }
+export default function Dashboard() {
+  const { tasks, toggleTask, deleteTask } = useTasks()
+  const { openCreateTask, openEditTask } = useOutletContext()
+  const completed = tasks.filter((task) => task.status === 'done').length
+  const inProgress = tasks.filter((task) => task.status === 'in-progress').length
+  const open = tasks.filter((task) => task.status !== 'done').length
+  const completionPercent = tasks.length ? Math.round((completed / tasks.length) * 100) : 0
+  const todayTasks = tasks.filter((task) => task.dueDate <= '2026-12-05' && task.status !== 'done').slice(0, 3)
+  const nextUp = useMemo(() => tasks.filter((task) => task.status !== 'done').slice(0, 3), [tasks])
+
+  return <div className="animate-rise space-y-8">
+    <section className="relative overflow-hidden rounded-[28px] bg-plum-600 px-6 py-7 text-white shadow-soft sm:px-9 sm:py-9"><span className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[34px] border-white/[0.07]" /><span className="absolute bottom-[-70px] right-[22%] h-48 w-48 rounded-full bg-coral/20" /><div className="relative max-w-2xl"><p className="font-script text-2xl text-butter sm:text-3xl">{currentUser.greeting},</p><h2 className="mt-2 max-w-xl font-display text-4xl leading-[0.95] tracking-wide sm:text-6xl">make a little room for the good work.</h2><p className="mt-5 max-w-md text-sm leading-relaxed text-white/70">{statCopy.open} Here’s the shape of your day, without the noise.</p><div className="mt-7 flex flex-wrap gap-3"><button onClick={openCreateTask} className="inline-flex items-center gap-2 rounded-xl bg-butter px-4 py-3 text-xs font-bold text-ink shadow-[0_4px_0_#b48d3e] transition hover:-translate-y-0.5 active:translate-y-0 active:shadow-none"><RiSparklingLine size={16} /> Add something useful</button><Link to="/calendar" className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-xs font-bold text-white/80 transition hover:bg-white/10">See the day <RiArrowRightUpLine size={15} /></Link></div></div><div className="relative mt-8 flex items-center gap-3 border-t border-white/15 pt-5 text-xs text-white/55"><span className="grid h-7 w-7 place-items-center rounded-full bg-white/15"><RiCalendarScheduleLine size={15} /></span><span><strong className="font-bold text-white">Wednesday, Dec 02</strong> · a good day to start small</span></div></section>
+    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><MetricCard label="Completed this week" value={completed} note={statCopy.completed} type="done" tone="plum" /><MetricCard label="In progress" value={inProgress} note="Keep the open loops visible, not loud." type="focus" tone="butter" /><MetricCard label="Open tasks" value={open} note="Enough to make progress. Not enough to overwhelm." type="open" tone="mint" /><div className="panel flex flex-col justify-between bg-ink p-5 text-white"><div className="flex items-center justify-between"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/10"><RiCheckboxMultipleLine size={18} /></span><span className="rounded-full bg-white/10 px-2 py-1 text-[9px] font-bold uppercase tracking-widest text-white/50">Current board</span></div><div><p className="mt-5 font-display text-4xl leading-none tracking-wide">{completionPercent}%</p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-butter transition-all" style={{ width: `${completionPercent}%` }} /></div><p className="mt-2 text-[11px] text-white/45">Your momentum is showing.</p></div></div></section>
+    <section className="grid gap-6 xl:grid-cols-[1.5fr_1fr]"><div className="panel overflow-hidden"><div className="flex flex-wrap items-end justify-between gap-3 border-b border-black/[0.06] px-5 pb-5 pt-6 sm:px-7"><div><p className="eyebrow">The working board</p><h3 className="mt-1 font-display text-3xl tracking-wide">Keep it moving</h3></div><Link to="/tasks" className="inline-flex items-center gap-1 text-xs font-bold text-plum-600 hover:text-plum-800">View all <RiArrowRightUpLine size={15} /></Link></div><div className="grid gap-5 p-5 sm:p-7 lg:grid-cols-3"><BoardColumn label="Up next" tone="butter" tasks={tasks.filter((task) => task.status === 'todo').slice(0, 2)} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask} /><BoardColumn label="In the works" tone="plum" tasks={tasks.filter((task) => task.status === 'in-progress').slice(0, 2)} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask} /><BoardColumn label="A win" tone="mint" tasks={tasks.filter((task) => task.status === 'done').slice(0, 2)} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask} /></div></div><div className="space-y-6"><div className="panel p-5 sm:p-7"><div className="mb-5 flex items-start justify-between"><div><p className="eyebrow">Today’s shape</p><h3 className="mt-1 font-display text-3xl tracking-wide">A gentle plan</h3></div><span className="font-script text-xl text-plum-500">no rush</span></div><div className="space-y-1">{todayTasks.map((task, index) => <div key={task.id} className="flex items-start gap-3 border-b border-black/[0.05] py-3 last:border-0"><span className="mt-1.5 h-2 w-2 rounded-full" style={{ backgroundColor: index === 0 ? '#774D78' : index === 1 ? '#ed9b82' : '#b9d9ca' }} /><div className="min-w-0"><p className="text-xs font-bold text-ink">{task.title}</p><p className="mt-1 text-[10px] text-ink/40">{task.estimate} · {task.project}</p></div></div>)}</div><Link to="/calendar" className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-plum-600">Open calendar <RiArrowRightUpLine size={14} /></Link></div><div className="rounded-[24px] bg-coral/15 p-5 sm:p-7"><p className="eyebrow text-[#b65f49]">A note to self</p><p className="mt-3 font-script text-2xl leading-tight text-[#824b3b]">“The list is here to serve the work — not the other way around.”</p><div className="mt-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[#b65f49]/70"><span className="h-px w-6 bg-[#b65f49]/30" />Plumtask, on a good day</div></div></div></section>
+    {nextUp.length === 0 && <button onClick={openCreateTask} className="w-full rounded-2xl border-2 border-dashed border-plum-200 p-6 text-sm font-bold text-plum-600 hover:bg-plum-50">Your list is clear. Add the next small thing.</button>}
+  </div>
 }
 
-function Dashboard({ view }) {
-  const { tasks, toggleTask, deleteTask, onEdit, onCreate } = useOutletContext()
-  const [query, setQuery] = useState('')
-  const [priority, setPriority] = useState('All')
-
-  const stats = useMemo(() => {
-    const completed = tasks.filter((task) => task.completed).length
-    const active = tasks.length - completed
-    const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0
-    return { completed, active, progress }
-  }, [tasks])
-
-  const visibleTasks = useMemo(() => {
-    const search = query.trim().toLowerCase()
-    return tasks
-      .filter((task) => view === 'all' || (view === 'active' ? !task.completed : task.completed))
-      .filter((task) => priority === 'All' || task.priority === priority)
-      .filter((task) => !search || `${task.title} ${task.details} ${task.category}`.toLowerCase().includes(search))
-      .sort((a, b) => Number(a.completed) - Number(b.completed) || (a.dueDate || '9999').localeCompare(b.dueDate || '9999'))
-  }, [priority, query, tasks, view])
-
-  const copy = viewCopy[view]
-
-  return (
-    <div className="pt-5 lg:pt-3">
-      <section className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-navy via-[#303e7b] to-plum px-6 py-7 text-white shadow-lift sm:px-9 sm:py-9">
-        <div className="absolute -right-14 -top-20 h-64 w-64 rounded-full border-[30px] border-white/5" />
-        <div className="absolute -bottom-28 right-32 h-52 w-52 rounded-full bg-rose/20 blur-3xl" />
-        <div className="relative max-w-2xl">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-white/55"><Sparkles size={14} className="text-[#f6a2bd]" /> {copy.eyebrow}</div>
-          <h1 className="mt-4 max-w-xl text-3xl font-black leading-[1.05] tracking-[-0.06em] sm:text-5xl">{copy.title}</h1>
-          <p className="mt-4 max-w-md text-sm leading-6 text-white/65">{copy.subtitle}</p>
-          <div className="mt-7 flex flex-wrap items-center gap-4 text-xs font-semibold text-white/70">
-            <span className="inline-flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-[#f6a2bd]" />{stats.active} active task{stats.active === 1 ? '' : 's'}</span>
-            <span className="h-4 w-px bg-white/20" />
-            <span>{stats.progress}% complete this list</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="mt-5 grid gap-4 sm:grid-cols-3">
-        <StatCard label="Open tasks" value={stats.active} hint={stats.active ? 'Keep the next step visible' : 'Nothing pressing right now'} icon={ListTodo} accent="bg-rose/10 text-rose" />
-        <StatCard label="Completed" value={stats.completed} hint="Every check counts" icon={CheckCircle2} accent="bg-plum/10 text-plum" />
-        <StatCard label="Overall progress" value={`${stats.progress}%`} hint="Your current rhythm" progress={stats.progress} icon={CircleDashed} accent="bg-navy/10 text-navy" />
-      </section>
-
-      <section className="mt-9">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="eyebrow">{view === 'all' ? 'Everything in one place' : view === 'active' ? 'What is next' : 'Done and dusted'}</p>
-            <div className="mt-1 flex items-center gap-2"><h2 className="text-xl font-black tracking-[-0.04em] text-navy">{view === 'all' ? 'Your tasks' : view === 'active' ? 'Active tasks' : 'Completed tasks'}</h2><span className="rounded-full bg-plum/10 px-2 py-1 text-[10px] font-black text-plum">{visibleTasks.length}</span></div>
-          </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            <label className="focus-within:ring-4 focus-within:ring-rose/10 flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/75 px-3 py-2.5 sm:w-52">
-              <Search size={15} className="shrink-0 text-slate-400" />
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks" className="w-full bg-transparent text-xs font-semibold text-navy outline-none placeholder:text-slate-400" />
-            </label>
-            <label className="flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white/75 px-3 py-2.5">
-              <Filter size={14} className="text-plum" />
-              <select value={priority} onChange={(event) => setPriority(event.target.value)} className="bg-transparent text-xs font-bold text-navy outline-none"><option>All</option><option>High</option><option>Medium</option><option>Low</option></select>
-            </label>
-          </div>
-        </div>
-        <div className="mt-5">
-          <TaskList tasks={visibleTasks} view={view} onToggle={toggleTask} onEdit={onEdit} onDelete={deleteTask} onCreate={onCreate} />
-        </div>
-      </section>
-
-      <div className="mt-8 flex items-center gap-2 text-xs font-semibold text-slate-400"><ArrowUpRight size={14} className="text-rose" /> Tip: break a big task into the smallest visible next step.</div>
-    </div>
-  )
-}
-
-export default Dashboard
+function BoardColumn({ label, tone, tasks, onToggle, onEdit, onDelete }) { const accents = { butter: 'bg-butter', plum: 'bg-plum-600', mint: 'bg-mint' }; return <div className="min-w-0"><div className="mb-3 flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${accents[tone]}`} /><h4 className="text-[11px] font-bold uppercase tracking-[0.17em] text-ink/45">{label}</h4><span className="ml-auto text-[10px] font-bold text-ink/25">{tasks.length}</span></div><div className="space-y-3">{tasks.map((task) => <TaskCard key={task.id} task={task} compact onToggle={onToggle} onEdit={onEdit} onDelete={onDelete} />)}{tasks.length === 0 && <div className="rounded-xl border border-dashed border-black/[0.1] p-4 text-center text-[11px] text-ink/30">Nothing here yet.</div>}</div></div> }

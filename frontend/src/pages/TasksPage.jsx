@@ -1,94 +1,28 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { RiDeleteBinLine, RiEditLine, RiSearchLine } from '@remixicon/react'
-import PageHeader from '../components/PageHeader'
-import { Avatar, PriorityBadge, StatusBadge } from '../components/TaskBits'
-import { formatDate, PRIORITY_META, STATUS_META } from '../data/appData'
+import { useOutletContext } from 'react-router-dom'
+import { RiAddLine, RiLayoutGridLine, RiListCheck2 } from '@remixicon/react'
+import { useTasks } from '../context/TaskContext'
+import TaskCard from '../components/TaskCard'
+import TaskFilters from '../components/TaskFilters'
+import { getCategoryLabel } from '../lib/utils'
 
-export default function TasksPage({ tasks, onDelete, onStatusChange }) {
-  const [query, setQuery] = useState('')
-  const [statusFilter, setStatusFilter] = useState('all')
-  const [priorityFilter, setPriorityFilter] = useState('all')
+export default function TasksPage() {
+  const { tasks, toggleTask, deleteTask } = useTasks()
+  const { openCreateTask, openEditTask } = useOutletContext()
+  const [search, setSearch] = useState('')
+  const [category, setCategory] = useState('all')
+  const [status, setStatus] = useState('all')
+  const [view, setView] = useState('grid')
+  const filteredTasks = useMemo(() => tasks.filter((task) => {
+    const matchesSearch = `${task.title} ${task.description} ${task.project}`.toLowerCase().includes(search.toLowerCase())
+    const matchesCategory = category === 'all' || task.category === category
+    const matchesStatus = status === 'all' || task.status === status
+    return matchesSearch && matchesCategory && matchesStatus
+  }), [tasks, search, category, status])
 
-  const filteredTasks = useMemo(() => {
-    const normalizedQuery = query.toLowerCase().trim()
-    return tasks.filter((task) => {
-      const matchesQuery = !normalizedQuery || [task.title, task.description, task.project, task.assignee, ...task.tags].join(' ').toLowerCase().includes(normalizedQuery)
-      const matchesStatus = statusFilter === 'all' || task.status === statusFilter
-      const matchesPriority = priorityFilter === 'all' || task.priority === priorityFilter
-      return matchesQuery && matchesStatus && matchesPriority
-    })
-  }, [priorityFilter, query, statusFilter, tasks])
-
-  function confirmDelete(task) {
-    if (window.confirm(`Delete “${task.title}”? This cannot be undone.`)) onDelete(task.id)
-  }
-
-  return (
-    <div className="content-wrap">
-      <PageHeader
-        eyebrow="Workspace / Tasks"
-        title="All tasks"
-        description="Keep the list honest. Add, edit, finish, and clear work as it changes."
-        action={{ label: 'New task', to: '/tasks/new' }}
-      />
-
-      <section className="panel task-list-panel">
-        <div className="task-toolbar">
-          <label className="search-field">
-            <RiSearchLine size={18} />
-            <span className="sr-only">Search tasks</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks, projects, or people" />
-          </label>
-          <div className="filter-group">
-            <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} aria-label="Filter by status">
-              <option value="all">All statuses</option>
-              {Object.entries(STATUS_META).map(([key, meta]) => <option value={key} key={key}>{meta.label}</option>)}
-            </select>
-            <select value={priorityFilter} onChange={(event) => setPriorityFilter(event.target.value)} aria-label="Filter by priority">
-              <option value="all">All priorities</option>
-              {Object.entries(PRIORITY_META).map(([key, meta]) => <option value={key} key={key}>{meta.label}</option>)}
-            </select>
-          </div>
-        </div>
-
-        <div className="task-list-summary">
-          <span>{filteredTasks.length} {filteredTasks.length === 1 ? 'task' : 'tasks'}</span>
-          {(query || statusFilter !== 'all' || priorityFilter !== 'all') && <button onClick={() => { setQuery(''); setStatusFilter('all'); setPriorityFilter('all') }} className="clear-filter">Clear filters</button>}
-        </div>
-
-        <div className="recent-table-wrap">
-          <table className="task-table task-list-table">
-            <thead><tr><th>Task</th><th>Project</th><th>Priority</th><th>Status</th><th>Due</th><th>Owner</th><th><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {filteredTasks.map((task) => (
-                <tr key={task.id}>
-                  <td>
-                    <Link to={`/tasks/${task.id}/edit`} className="table-task-link table-task-link-strong"><span className="table-task-dot" />{task.title}</Link>
-                    <p className="table-task-description">{task.description}</p>
-                  </td>
-                  <td className="muted-cell">{task.project}</td>
-                  <td><PriorityBadge priority={task.priority} /></td>
-                  <td>
-                    <select className="inline-status-select" value={task.status} onChange={(event) => onStatusChange(task.id, event.target.value)} aria-label={`Update status for ${task.title}`}>
-                      {Object.entries(STATUS_META).map(([key, meta]) => <option value={key} key={key}>{meta.label}</option>)}
-                    </select>
-                  </td>
-                  <td className="muted-cell whitespace-nowrap">{formatDate(task.dueDate)}</td>
-                  <td><Avatar initials={task.initials} /></td>
-                  <td>
-                    <div className="table-actions">
-                      <Link to={`/tasks/${task.id}/edit`} className="icon-button" aria-label={`Edit ${task.title}`}><RiEditLine size={17} /></Link>
-                      <button type="button" onClick={() => confirmDelete(task)} className="icon-button icon-button-danger" aria-label={`Delete ${task.title}`}><RiDeleteBinLine size={17} /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {filteredTasks.length === 0 && <div className="empty-state"><p className="section-title">No matching tasks</p><p className="empty-copy">Try a different search or clear your filters.</p></div>}
-        </div>
-      </section>
-    </div>
-  )
+  return <div className="animate-rise space-y-7"><section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="eyebrow">Your whole list, in one place</p><h2 className="mt-1 font-display text-5xl tracking-wide text-ink">All tasks<span className="font-script text-3xl text-plum-500">.</span></h2><p className="mt-2 max-w-lg text-sm leading-relaxed text-ink/45">A clear place for the things you want to carry forward.</p></div><button onClick={openCreateTask} className="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-plum-600 px-4 py-3 text-xs font-bold text-white shadow-[0_4px_0_#503451] transition hover:-translate-y-0.5 hover:bg-plum-700 active:translate-y-0 active:shadow-none sm:self-auto"><RiAddLine size={17} /> New task</button></section>
+    <TaskFilters search={search} onSearch={setSearch} category={category} onCategory={setCategory} status={status} onStatus={setStatus} />
+    <div className="flex items-center justify-between"><p className="text-xs font-semibold text-ink/40"><strong className="text-ink">{filteredTasks.length}</strong> tasks showing {category !== 'all' && <>in <span className="text-plum-600">{getCategoryLabel(category)}</span></>}</p><div className="flex items-center gap-1 rounded-lg bg-white p-1 shadow-sm"><button onClick={() => setView('grid')} className={`rounded-md p-1.5 ${view === 'grid' ? 'bg-plum-100 text-plum-700' : 'text-ink/30'}`} aria-label="Grid view"><RiLayoutGridLine size={16} /></button><button onClick={() => setView('list')} className={`rounded-md p-1.5 ${view === 'list' ? 'bg-plum-100 text-plum-700' : 'text-ink/30'}`} aria-label="List view"><RiListCheck2 size={16} /></button></div></div>
+    {filteredTasks.length ? <div className={view === 'grid' ? 'grid gap-4 md:grid-cols-2 xl:grid-cols-3' : 'space-y-3'}>{filteredTasks.map((task) => <TaskCard key={task.id} task={task} compact={view === 'list'} onToggle={toggleTask} onEdit={openEditTask} onDelete={deleteTask} />)}</div> : <div className="panel flex flex-col items-center justify-center px-6 py-20 text-center"><span className="grid h-14 w-14 place-items-center rounded-2xl bg-plum-100 text-plum-600"><RiListCheck2 size={25} /></span><h3 className="mt-5 font-display text-3xl tracking-wide">Nothing matches that.</h3><p className="mt-2 max-w-sm text-sm leading-relaxed text-ink/45">Try another phrase, clear a filter, or make a fresh start with a new task.</p><button onClick={openCreateTask} className="mt-5 rounded-xl bg-plum-600 px-4 py-2.5 text-xs font-bold text-white">Create a task</button></div>}
+  </div>
 }

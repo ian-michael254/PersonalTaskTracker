@@ -1,10 +1,10 @@
 {
   "routes": [
-    { "path": "/", "title": "Taskflow dashboard" },
-    { "path": "/dashboard", "title": "Dashboard" },
+    { "path": "/", "title": "Overview" },
     { "path": "/tasks", "title": "All tasks" },
-    { "path": "/tasks/new", "title": "New task" },
-    { "path": "/tasks/:taskId/edit", "title": "Edit task" },
+    { "path": "/tasks/:taskId", "title": "Task detail" },
+    { "path": "/calendar", "title": "Calendar" },
+    { "path": "/workspace", "title": "Workspace" },
     { "path": "/login", "title": "Log in" },
     { "path": "/signup", "title": "Sign up" }
   ]

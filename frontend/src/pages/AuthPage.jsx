@@ -1,45 +1,21 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { RiArrowRightLine, RiCalendarTodoLine, RiCheckboxCircleLine, RiEyeLine, RiEyeOffLine } from '@remixicon/react'
-import { APP_META } from '../data/appData'
+import { useNavigate } from 'react-router-dom'
+import { RiArrowRightLine, RiEyeLine, RiEyeOffLine, RiLock2Line, RiMailLine, RiUser3Line } from '@remixicon/react'
+import { AuthBrand, AuthFooterLink } from '../App'
 
 export default function AuthPage({ mode = 'login' }) {
   const navigate = useNavigate()
-  const isLogin = mode === 'login'
+  const signup = mode === 'signup'
   const [showPassword, setShowPassword] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', password: '' })
-
-  function submit(event) {
+  const update = (field, value) => setForm((current) => ({ ...current, [field]: value }))
+  const submit = (event) => {
     event.preventDefault()
-    navigate('/dashboard')
+    window.localStorage.setItem('plumtask-session', JSON.stringify({ name: form.name || form.email.split('@')[0], email: form.email, mode }))
+    navigate('/')
   }
-
-  return (
-    <div className="auth-shell">
-      <div className="auth-aside">
-        <Link to="/login" className="auth-brand"><span className="brand-mark"><RiCalendarTodoLine size={20} /></span><span className="brand-name">{APP_META.name}</span></Link>
-        <div className="auth-aside-copy">
-          <p className="eyebrow eyebrow-light">A calmer way to work</p>
-          <h1 className="auth-display">Make room for the work that matters.</h1>
-          <p>Taskflow keeps your next actions close, your priorities visible, and your workspace pleasantly quiet.</p>
-        </div>
-        <div className="auth-checks"><span><RiCheckboxCircleLine size={18} /> No clutter, just tasks</span><span><RiCheckboxCircleLine size={18} /> Built for focused weeks</span></div>
-      </div>
-      <div className="auth-main">
-        <div className="auth-form-wrap">
-          <div className="auth-mobile-brand"><span className="brand-mark"><RiCalendarTodoLine size={20} /></span><span className="brand-name">{APP_META.name}</span></div>
-          <p className="eyebrow">{isLogin ? 'Welcome back' : 'Start simply'}</p>
-          <h2 className="auth-title">{isLogin ? 'Log in to your workspace.' : 'Create your workspace.'}</h2>
-          <p className="auth-description">{isLogin ? 'Pick up where you left off.' : 'A clear place for the work that moves the week forward.'}</p>
-          <form className="auth-form" onSubmit={submit}>
-            {!isLogin && <label className="field"><span>Your name</span><input required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Ian Michael" /></label>}
-            <label className="field"><span>Email address</span><input required type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} placeholder="you@example.com" /></label>
-            <label className="field"><span>Password</span><span className="password-field"><input required type={showPassword ? 'text' : 'password'} value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} placeholder="••••••••" /><button type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <RiEyeOffLine size={18} /> : <RiEyeLine size={18} />}</button></span></label>
-            <button type="submit" className="button button-primary button-full">{isLogin ? 'Log in' : 'Create account'} <RiArrowRightLine size={18} /></button>
-          </form>
-          <p className="auth-switch">{isLogin ? 'New to Taskflow?' : 'Already have an account?'} <Link to={isLogin ? '/signup' : '/login'}>{isLogin ? 'Create an account' : 'Log in'}</Link></p>
-        </div>
-      </div>
-    </div>
-  )
+  const useDemo = () => { window.localStorage.setItem('plumtask-session', JSON.stringify({ name: 'Maya Chen', email: 'maya@plumtask.local', mode: 'demo' })); navigate('/') }
+  return <div className="min-h-screen bg-cloud lg:grid lg:grid-cols-[.9fr_1.1fr]"><div className="relative hidden overflow-hidden bg-plum-600 p-10 text-white lg:flex lg:flex-col lg:justify-between"><span className="absolute -right-28 -top-28 h-96 w-96 rounded-full border-[45px] border-white/[0.07]" /><span className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-coral/25" /><div className="relative"><AuthBrand /><p className="mt-32 max-w-md font-script text-4xl leading-tight text-butter">A calmer place for the work that matters.</p><h1 className="mt-4 max-w-md font-display text-6xl leading-[.93] tracking-wide">Make room for what’s next.</h1><p className="mt-6 max-w-sm text-sm leading-7 text-white/60">Your projects, ideas, and half-finished thoughts — held lightly, but never lost.</p></div><div className="relative flex items-center gap-3 text-xs text-white/45"><span className="h-px w-8 bg-white/25" />plumtask / 2026</div></div><div className="flex min-h-screen flex-col px-5 py-8 sm:px-10 lg:px-20 lg:py-12"><div className="lg:hidden"><AuthBrand /></div><div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10"><div className="mb-8"><p className="eyebrow">{signup ? 'Start with a little space' : 'Welcome back to your desk'}</p><h2 className="mt-2 font-display text-5xl tracking-wide text-ink">{signup ? 'Create your workspace' : 'Good to see you again.'}</h2><p className="mt-3 text-sm leading-relaxed text-ink/45">{signup ? 'A clear place for the work you want to carry forward.' : 'Pick up where you left off — the good work is still here.'}</p></div><form onSubmit={submit} className="space-y-4">{signup && <Field icon={RiUser3Line} label="Your name" type="text" value={form.name} onChange={(value) => update('name', value)} placeholder="Maya Chen" />}<Field icon={RiMailLine} label="Email address" type="email" value={form.email} onChange={(value) => update('email', value)} placeholder="you@example.com" /><div><label className="eyebrow mb-2 block">Password</label><div className="relative"><RiLock2Line className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/25" size={17} /><input required minLength={6} type={showPassword ? 'text' : 'password'} value={form.password} onChange={(event) => update('password', event.target.value)} placeholder="At least 6 characters" className="focus-ring w-full rounded-xl border border-black/[0.08] bg-white py-3.5 pl-10 pr-11 text-sm outline-none placeholder:text-ink/25" /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/30 hover:text-plum-600">{showPassword ? <RiEyeOffLine size={17} /> : <RiEyeLine size={17} />}</button></div></div><button type="submit" className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-plum-600 px-4 py-3.5 text-xs font-bold text-white shadow-[0_4px_0_#503451] transition hover:bg-plum-700 active:translate-y-0.5 active:shadow-none">{signup ? 'Create workspace' : 'Log in'} <RiArrowRightLine size={16} /></button></form><div className="my-7 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.2em] text-ink/25"><span className="h-px flex-1 bg-black/[0.08]" />or<span className="h-px flex-1 bg-black/[0.08]" /></div><button onClick={useDemo} className="w-full rounded-xl border border-black/[0.08] bg-white px-4 py-3.5 text-xs font-bold text-ink/60 hover:bg-plum-50 hover:text-plum-700">Continue with demo workspace</button><div className="mt-7"><AuthFooterLink mode={mode} /></div></div><p className="text-center text-[10px] text-ink/30">By continuing, you agree to keep the work human-sized.</p></div></div>
 }
+
+function Field({ icon: Icon, label, type, value, onChange, placeholder }) { return <div><label className="eyebrow mb-2 block">{label}</label><div className="relative"><Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/25" size={17} /><input required type={type} value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} className="focus-ring w-full rounded-xl border border-black/[0.08] bg-white py-3.5 pl-10 pr-3 text-sm outline-none placeholder:text-ink/25" /></div></div> }
