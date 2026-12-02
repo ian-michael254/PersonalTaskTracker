@@ -1,25 +1,25 @@
 {
-  "name": "taskflow",
+  "name": "taskflow-tracker",
   "private": true,
   "version": "0.1.0",
+  "packageManager": "pnpm@11.25.0",
   "type": "module",
-  "packageManager": "pnpm@10.11.0",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0 --port 3000"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "lucide-react": "^1.86.0",
-    "postcss": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "react-router-dom": "^7.18.7",
-    "tailwindcss": "^3.4.17",
-    "vite": "latest"
+    "@remixicon/react": "^4.9.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
   },
   "devDependencies": {
-    "autoprefixer": "latest"
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.17",
+    "vite": "^6.0.5"
   }
 }

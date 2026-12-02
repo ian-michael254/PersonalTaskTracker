@@ -1,1 +1,11 @@
-{"routes":[{"path":"/","title":"All tasks"},{"path":"/active","title":"Active tasks"},{"path":"/completed","title":"Completed tasks"}]}
+{
+  "routes": [
+    { "path": "/", "title": "Taskflow dashboard" },
+    { "path": "/dashboard", "title": "Dashboard" },
+    { "path": "/tasks", "title": "All tasks" },
+    { "path": "/tasks/new", "title": "New task" },
+    { "path": "/tasks/:taskId/edit", "title": "Edit task" },
+    { "path": "/login", "title": "Log in" },
+    { "path": "/signup", "title": "Sign up" }
+  ]
+}

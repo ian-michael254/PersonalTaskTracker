@@ -4,21 +4,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        rose: '#C23E73',
-        plum: '#86396E',
-        violet: '#52366F',
-        navy: '#1D356D',
-        ink: '#17233f',
-        canvas: '#f7f8fc'
-      },
-      boxShadow: {
-        soft: '0 16px 45px rgba(29, 53, 109, 0.08)',
-        lift: '0 14px 32px rgba(82, 54, 111, 0.16)'
+        fern: '#8BBB92',
+        canopy: '#2A835F',
+        pine: '#12544F',
+        ink: '#092328',
+        paper: '#F4F6F2',
+        line: '#DCE5DE',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
-      }
-    }
+        display: ['"Londrina Shadow"', 'cursive'],
+        sans: ['Cantarell', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        panel: '0 10px 34px rgba(9, 35, 40, 0.05)',
+      },
+    },
   },
-  plugins: []
+  plugins: [],
 }

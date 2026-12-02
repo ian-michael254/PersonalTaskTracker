@@ -1,92 +1,60 @@
-import { useState } from 'react'
-import { Menu, Plus, Sparkles, X } from 'lucide-react'
-import { Outlet } from 'react-router-dom'
-import Sidebar from './Sidebar'
-import Topbar from './Topbar'
-import TaskFormModal from './TaskFormModal'
+import { NavLink, Outlet } from 'react-router-dom'
+import { RiArrowRightLine, RiCalendarTodoLine, RiLogoutBoxRLine } from '@remixicon/react'
+import { APP_META, NAV_ITEMS, SECONDARY_NAV_ITEMS } from '../data/appData'
 
-function Layout({ tasks, taskActions }) {
-  const [isFormOpen, setIsFormOpen] = useState(false)
-  const [editingTask, setEditingTask] = useState(null)
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
-
-  const openCreate = () => {
-    setEditingTask(null)
-    setIsFormOpen(true)
-  }
-
-  const openEdit = (task) => {
-    setEditingTask(task)
-    setIsFormOpen(true)
-  }
-
-  const closeForm = () => {
-    setIsFormOpen(false)
-    setEditingTask(null)
-  }
-
-  const handleSubmit = (values) => {
-    if (editingTask) {
-      taskActions.updateTask(editingTask.id, values)
-    } else {
-      taskActions.createTask(values)
-    }
-    closeForm()
-  }
-
+function SidebarLink({ item }) {
+  const Icon = item.icon
   return (
-    <div className="min-h-screen bg-transparent text-ink">
-      <div className="mx-auto flex min-h-screen max-w-[1600px]">
-        <Sidebar onCreate={openCreate} mobileOpen={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
-
-        <main className="min-w-0 flex-1 px-4 pb-10 sm:px-6 lg:px-10">
-          <div className="mx-auto max-w-[1240px]">
-            <div className="flex items-center justify-between border-b border-slate-200/70 py-4 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileNavOpen(true)}
-                className="focus-ring rounded-xl p-2 text-navy transition hover:bg-white"
-                aria-label="Open navigation"
-              >
-                <Menu size={22} />
-              </button>
-              <div className="flex items-center gap-2 text-sm font-extrabold text-navy">
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-navy text-white shadow-lift"><Sparkles size={16} /></span>
-                taskflow
-              </div>
-              <button
-                type="button"
-                onClick={openCreate}
-                className="focus-ring grid h-9 w-9 place-items-center rounded-xl bg-rose text-white shadow-lift transition hover:-translate-y-0.5"
-                aria-label="Create task"
-              >
-                <Plus size={18} />
-              </button>
-            </div>
-
-            <Topbar onCreate={openCreate} />
-            <Outlet context={{ tasks, ...taskActions, onEdit: openEdit, onCreate: openCreate }} />
-          </div>
-        </main>
-      </div>
-
-      {mobileNavOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation overlay"
-          className="fixed inset-0 z-30 bg-navy/25 backdrop-blur-sm lg:hidden"
-          onClick={() => setMobileNavOpen(false)}
-        />
-      )}
-
-      <TaskFormModal
-        open={isFormOpen}
-        task={editingTask}
-        onClose={closeForm}
-        onSubmit={handleSubmit}
-      />
-    </div>
+    <NavLink
+      to={item.to}
+      className={({ isActive }) => `sidebar-link ${isActive ? 'sidebar-link-active' : ''}`}
+    >
+      <Icon size={19} strokeWidth={1.7} />
+      <span>{item.label}</span>
+    </NavLink>
   )
 }
 
-export default Layout
+export default function Layout() {
+  return (
+    <div className="min-h-screen bg-paper text-ink">
+      <aside className="sidebar-shell">
+        <div className="sidebar-brand">
+          <div className="brand-mark"><RiCalendarTodoLine size={20} /></div>
+          <div>
+            <p className="brand-name">{APP_META.name}</p>
+            <p className="brand-caption">Simple task tracking</p>
+          </div>
+        </div>
+
+        <div className="sidebar-section-label">Workspace</div>
+        <nav className="space-y-1" aria-label="Primary navigation">
+          {NAV_ITEMS.map((item) => <SidebarLink key={item.to} item={item} />)}
+        </nav>
+
+        <div className="sidebar-bottom">
+          <div className="sidebar-section-label">Account</div>
+          <nav className="space-y-1" aria-label="Secondary navigation">
+            {SECONDARY_NAV_ITEMS.map((item) => <SidebarLink key={item.to} item={item} />)}
+            <NavLink to="/login" className="sidebar-link">
+              <RiLogoutBoxRLine size={19} strokeWidth={1.7} />
+              <span>Log out</span>
+            </NavLink>
+          </nav>
+          <div className="profile-card">
+            <div className="avatar avatar-dark">IM</div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-ink">Ian Michael</p>
+              <p className="truncate text-xs text-ink/55">Personal workspace</p>
+            </div>
+            <RiArrowRightLine size={16} className="text-ink/35" />
+          </div>
+        </div>
+      </aside>
+
+      <main className="main-shell">
+        <Outlet />
+      </main>
+    </div>
+  )
+}
