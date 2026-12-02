@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"All tasks"},{"path":"/active","title":"Active tasks"},{"path":"/completed","title":"Completed tasks"}]}
